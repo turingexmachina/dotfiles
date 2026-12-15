@@ -1,0 +1,55 @@
+# History
+HISTFILE=~/.zsh_history
+HISTSIZE=50000             # lines kept in memory
+SAVEHIST=50000             # lines saved to the file
+setopt SHARE_HISTORY       # history shared across open tabs
+setopt HIST_IGNORE_DUPS    # skip consecutive duplicate commands
+unsetopt HIST_IGNORE_SPACE # commands starting with a space are still recorded
+setopt EXTENDED_HISTORY    # record a timestamp for each command
+
+# Navigation
+unsetopt AUTO_CD           # typing a directory name does not cd into it
+setopt AUTO_PUSHD          # keep a stack of visited directories
+setopt PUSHD_IGNORE_DUPS
+
+# Autocomplete
+zstyle ':completion:*' completer _expand _complete _ignored _correct _approximate
+zstyle ':completion:*' list-prompt %SAt %p: Hit TAB for more, or the character to insert%s
+zstyle ':completion:*' matcher-list '' 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}'
+zstyle ':completion:*' menu select=1
+zstyle ':completion:*' select-prompt %SScrolling active: current selection at %p%s
+
+zstyle ':completion:*' accept-exact-dirs true
+
+autoload -Uz compinit
+compinit
+
+# Keys
+bindkey -e                  # Emacs-style shortcuts (Ctrl+A, Ctrl+E)
+
+# Path
+typeset -U path PATH
+path=(
+  /usr/local/bin
+  /usr/bin
+  $HOME/.local/bin
+  $path
+)
+
+{{ if eq .chezmoi.os "darwin" -}}
+eval "$(/opt/homebrew/bin/brew shellenv)"
+{{ end -}}
+
+# Editor
+export EDITOR='subl -w'
+export VISUAL='subl -w'
+
+# Starship
+eval "$(starship init zsh)"
+
+# Aliases
+alias ll='ls -lah'
+alias ..='cd ..'
+
+# Functions
+mkf() { mkdir -p "$(dirname "$1")" && touch "$1"; }   # create the file and any missing parent directories

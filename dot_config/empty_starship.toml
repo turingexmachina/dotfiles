@@ -1,0 +1,7 @@
+[username]
+show_always = true
+format = '[$user]($style) @ '
+
+[hostname]
+ssh_only = false
+ssh_symbol = '' # no globe icon
