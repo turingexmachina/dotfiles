@@ -41,6 +41,8 @@ Install these before applying, or the shell will complain on first login:
 | :------------------------------------------- | :---------------------------------------------------- | :------: |
 | [chezmoi](https://www.chezmoi.io/install/)   | applies the dotfiles                                  |   yes    |
 | git                                          | clones the repository                                 |   yes    |
+| [GnuPG](https://gnupg.org/)                  | signs every commit and tag (see `dot_gitconfig`)      |   yes    |
+| [Git LFS](https://git-lfs.com/)              | large files in repositories that use LFS              |    no    |
 | zsh                                          | the shell configured by `dot_zshrc.tmpl`              |   yes    |
 | [starship](https://starship.rs/)             | prompt (`eval "$(starship init zsh)"` in `.zshrc`)    |   yes    |
 | [Sublime Text](https://www.sublimetext.com/) | `$EDITOR`/`$VISUAL` and the editor for `chezmoi edit` |    no    |
@@ -50,6 +52,10 @@ Install these before applying, or the shell will complain on first login:
 `copy` needs nothing extra on macOS (`pbcopy`) or WSL (`clip.exe`); on Termux it uses the
 `termux-api` package. Over SSH it falls back to the OSC 52 escape sequence, which inside tmux only
 reaches the terminal with `set -g allow-passthrough on` in `~/.tmux.conf`.
+
+The secret GPG key `8EFBEBC4FBCC67F5` is not in this repository and has to be imported by hand
+(`gpg --import`). Until it is, every `git commit` and `git tag -a` fails — on purpose: a machine
+that can't sign is not set up yet.
 
 ## Usage
 
@@ -96,9 +102,11 @@ chezmoi doctor                   check the installation
 ```
 .
 ├── .chezmoi.toml.tmpl        -> ~/.config/chezmoi/chezmoi.toml
-├── .chezmoiignore            (keeps README.md out of $HOME)
+├── .chezmoiignore            (keeps README.md and LICENSE out of $HOME)
 ├── dot_config/
 │   └── empty_starship.toml   -> ~/.config/starship.toml
+├── dot_gitconfig             -> ~/.gitconfig
+├── dot_gitignore             -> ~/.gitignore
 └── dot_zshrc.tmpl            -> ~/.zshrc
 ```
 
@@ -115,6 +123,12 @@ chezmoi doctor                   check the installation
   `user @ host in ~`, without the 🌐 symbol on remote hosts. The `empty_` prefix makes chezmoi
   create the file even if it is ever emptied (without it, an empty file would be removed from the
   destination).
+- **`dot_gitconfig`** — identity and GPG key, with mandatory signing of commits and tags; `main` as
+  the default branch and SHA-256 as the object format for new repositories; `push` sets up the
+  upstream on its own; `autocrlf = input`, `~/.gitignore` as the global ignore file and the Git LFS
+  filter. `longpaths` and `precomposeunicode` only take effect on Windows and macOS, respectively.
+- **`dot_gitignore`** — global ignore file, applied to every repository: `.DS_Store`, `.idea/` and
+  `*.iml`.
 
 ## Maintainer
 
