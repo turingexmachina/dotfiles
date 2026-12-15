@@ -51,5 +51,10 @@ eval "$(starship init zsh)"
 alias ll='ls -lah'
 alias ..='cd ..'
 
+{{ if eq .chezmoi.hostname "desktop-linux" -}}
+alias pipon='ddcutil setvcp E8 0x11 && ddcutil setvcp E9 0x22'
+alias pipoff='ddcutil setvcp E9 0x00'
+{{ end -}}
+
 # Functions
 mkf() { mkdir -p "$(dirname "$1")" && touch "$1"; }   # create the file and any missing parent directories

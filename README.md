@@ -14,8 +14,8 @@ the config files. Two chezmoi features do the work here:
 
 - **Filename prefixes** — `dot_zshrc` becomes `~/.zshrc` at the destination, so the repository isn't
   full of hidden files and `git status` stays readable.
-- **Templates** — `.tmpl` files are rendered with system data (`.chezmoi.os`), letting a single
-  `.zshrc` cover both operating systems.
+- **Templates** — `.tmpl` files are rendered with system data (`.chezmoi.os`, `.chezmoi.hostname`),
+  letting a single `.zshrc` cover both operating systems and add machine-specific bits.
 
 ## Install
 
@@ -44,6 +44,7 @@ Install these before applying, or the shell will complain on first login:
 | zsh                                          | the shell configured by `dot_zshrc.tmpl`              |   yes    |
 | [starship](https://starship.rs/)             | prompt (`eval "$(starship init zsh)"` in `.zshrc`)    |   yes    |
 | [Sublime Text](https://www.sublimetext.com/) | `$EDITOR`/`$VISUAL` and the editor for `chezmoi edit` |    no    |
+| [ddcutil](https://www.ddcutil.com/)          | `pipon`/`pipoff` aliases, on `desktop-linux` only     |    no    |
 
 ## Usage
 
@@ -101,7 +102,8 @@ chezmoi doctor                   check the installation
 - **`dot_zshrc.tmpl`** — 50,000-line history shared across tabs, completion with correction and a
   selection menu, Emacs keybindings, a deduplicated `PATH`, `subl -w` as `EDITOR`/`VISUAL`, the
   `ll` and `..` aliases and a `mkf` function that creates a file along with its parent directories.
-  On macOS it also runs `brew shellenv`.
+  On macOS it also runs `brew shellenv`; on the `desktop-linux` host it adds the `pipon`/`pipoff`
+  aliases, which turn the monitor's picture-in-picture on and off through `ddcutil`.
 - **`dot_config/empty_starship.toml`** — always shows user and host, not only over SSH, as
   `user @ host in ~`, without the 🌐 symbol on remote hosts. The `empty_` prefix makes chezmoi
   create the file even if it is ever emptied (without it, an empty file would be removed from the
