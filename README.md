@@ -45,6 +45,11 @@ Install these before applying, or the shell will complain on first login:
 | [starship](https://starship.rs/)             | prompt (`eval "$(starship init zsh)"` in `.zshrc`)    |   yes    |
 | [Sublime Text](https://www.sublimetext.com/) | `$EDITOR`/`$VISUAL` and the editor for `chezmoi edit` |    no    |
 | [ddcutil](https://www.ddcutil.com/)          | `pipon`/`pipoff` aliases, on `desktop-linux` only     |    no    |
+| wl-clipboard, xclip or xsel                  | `copy` function on Linux desktops (Wayland/X11)       |    no    |
+
+`copy` needs nothing extra on macOS (`pbcopy`) or WSL (`clip.exe`); on Termux it uses the
+`termux-api` package. Over SSH it falls back to the OSC 52 escape sequence, which inside tmux only
+reaches the terminal with `set -g allow-passthrough on` in `~/.tmux.conf`.
 
 ## Usage
 
@@ -101,7 +106,9 @@ chezmoi doctor                   check the installation
   files in Sublime Text (`subl --wait`).
 - **`dot_zshrc.tmpl`** — 50,000-line history shared across tabs, completion with correction and a
   selection menu, Emacs keybindings, a deduplicated `PATH`, `subl -w` as `EDITOR`/`VISUAL`, the
-  `ll` and `..` aliases and a `mkf` function that creates a file along with its parent directories.
+  `ll` and `..` aliases, a `mkf` function that creates a file along with its parent directories and a
+  `copy` function that sends whatever is piped into it to the system clipboard (wl-copy, xclip/xsel,
+  pbcopy, termux-clipboard-set or clip.exe, and OSC 52 over SSH or as a last resort).
   On macOS it also runs `brew shellenv`; on the `desktop-linux` host it adds the `pipon`/`pipoff`
   aliases, which turn the monitor's picture-in-picture on and off through `ddcutil`.
 - **`dot_config/empty_starship.toml`** — always shows user and host, not only over SSH, as
