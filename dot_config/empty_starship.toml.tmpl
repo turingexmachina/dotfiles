@@ -1,0 +1,406 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+continuation_prompt = "[.](bright-black) "
+
+[battery]
+full_symbol = "full "
+charging_symbol = "charging "
+discharging_symbol = "discharging "
+unknown_symbol = "unknown "
+empty_symbol = "empty "
+paused_symbol = "paused "
+
+[[battery.display]]
+threshold = 100
+
+[character]
+success_symbol = "[>](bold green)"
+error_symbol = "[x](bold red)"
+vimcmd_symbol = "[<](bold green)"
+vimcmd_visual_symbol = "[<](bold yellow)"
+vimcmd_replace_symbol = "[<](bold purple)"
+vimcmd_replace_one_symbol = "[<](bold purple)"
+
+[cmd_duration]
+min_time = 0
+show_notifications = true
+
+[directory]
+read_only = " ro"
+truncation_length = 0
+truncate_to_repo = false
+home_symbol = "{{ .chezmoi.homeDir }}" # show home as a full path, not ~
+
+[git_branch]
+symbol = ""
+truncation_symbol = "..."
+
+[git_commit]
+only_detached = false
+tag_symbol = " tag "
+
+[git_status]
+ahead = ">"
+behind = "<"
+diverged = "<>"
+renamed = "r"
+deleted = "x"
+
+[git_metrics]
+disabled = false
+
+[hostname]
+ssh_only = false
+ssh_symbol = "ssh "
+
+[mise]
+disabled = false
+healthy_symbol = 'ok'
+
+[status]
+disabled = false
+symbol = "[x](bold red) "
+not_executable_symbol = "noexec"
+not_found_symbol = "notfound"
+sigint_symbol = "sigint"
+signal_symbol = "sig"
+
+[sudo]
+symbol = "sudo "
+
+[username]
+show_always = true
+format = '[$user]($style) @ '
+
+[aws]
+symbol = "aws "
+
+[azure]
+symbol = "az "
+
+[buf]
+symbol = "buf "
+
+[bun]
+format = '[$symbol($version )]($style)'
+symbol = "bun "
+
+[c]
+format = '[$symbol($version(-$name) )]($style)'
+symbol = "C "
+
+[cobol]
+format = '[$symbol($version )]($style)'
+symbol = "cobol "
+
+[conda]
+format = '[$symbol$environment]($style) '
+symbol = "conda "
+
+[container]
+symbol = "container "
+
+[crystal]
+format = '[$symbol($version )]($style)'
+symbol = "cr "
+
+[cmake]
+format = '[$symbol($version )]($style)'
+symbol = "cmake "
+
+[daml]
+format = '[$symbol($version )]($style)'
+symbol = "daml "
+
+[dart]
+format = '[$symbol($version )]($style)'
+symbol = "dart "
+
+[deno]
+format = '[$symbol($version )]($style)'
+symbol = "deno "
+
+[dotnet]
+format = '[$symbol($version )(target $tfm )]($style)'
+symbol = ".NET "
+
+[docker_context]
+format = '[$symbol$context]($style) '
+symbol = "docker "
+
+[elixir]
+format = '[$symbol($version \(OTP $otp_version\) )]($style)'
+symbol = "exs "
+
+[elm]
+format = '[$symbol($version )]($style)'
+symbol = "elm "
+
+[erlang]
+format = '[$symbol($version )]($style)'
+symbol = "erl "
+
+[fennel]
+format = '[$symbol($version )]($style)'
+symbol = "fnl "
+
+[fossil_branch]
+symbol = "fossil "
+truncation_symbol = "..."
+
+[gcloud]
+symbol = "gcp "
+
+[gleam]
+format = '[$symbol($version )]($style)'
+symbol = "gleam "
+
+[golang]
+format = '[$symbol($version )]($style)'
+symbol = "go "
+
+[gradle]
+format = '[$symbol($version )]($style)'
+symbol = "gradle "
+
+[guix_shell]
+format = '[$symbol]($style) '
+symbol = "guix "
+
+[haskell]
+format = '[$symbol($version )]($style)'
+symbol = "haskell "
+
+[haxe]
+format = '[$symbol($version )]($style)'
+symbol = "hx "
+
+[helm]
+format = '[$symbol($version )]($style)'
+symbol = "helm "
+
+[hg_branch]
+symbol = "hg "
+truncation_symbol = "..."
+
+[java]
+format = '[$symbol($version )]($style)'
+symbol = "java "
+
+[jobs]
+symbol = "*"
+
+[julia]
+format = '[$symbol($version )]($style)'
+symbol = "jl "
+
+[kotlin]
+format = '[$symbol($version )]($style)'
+symbol = "kotlin "
+
+[kubernetes]
+symbol = "kubernetes "
+
+[lua]
+format = '[$symbol($version )]($style)'
+symbol = "lua "
+
+[nodejs]
+format = '[$symbol($version )]($style)'
+symbol = "nodejs "
+
+[memory_usage]
+format = '$symbol[$ram( | $swap)]($style) '
+symbol = "memory "
+
+[meson]
+format = '[$symbol$project]($style) '
+symbol = "meson "
+truncation_symbol = "..."
+
+[mojo]
+symbol = "mojo "
+
+[nats]
+symbol = "nats "
+
+[nim]
+format = '[$symbol($version )]($style)'
+symbol = "nim "
+
+[nix_shell]
+format = '[$symbol$state( \($name\))]($style) '
+symbol = "nix "
+
+[ocaml]
+format = '[$symbol($version )(\($switch_indicator$switch_name\) )]($style)'
+symbol = "ml "
+
+[odin]
+format = '[$symbol($version )]($style)'
+symbol = "odin "
+
+[opa]
+format = '[$symbol($version )]($style)'
+symbol = "opa "
+
+[openstack]
+symbol = "openstack "
+
+[os.symbols]
+AIX = "aix "
+Alpaquita = "alq "
+AlmaLinux = "alma "
+Alpine = "alp "
+Amazon = "amz "
+Android = "andr "
+Arch = "rch "
+Artix = "atx "
+CachyOS = "cach "
+CentOS = "cent "
+Debian = "deb "
+DragonFly = "dfbsd "
+Emscripten = "emsc "
+EndeavourOS = "ndev "
+Fedora = "fed "
+FreeBSD = "fbsd "
+Garuda = "garu "
+Gentoo = "gent "
+HardenedBSD = "hbsd "
+Illumos = "lum "
+Kali = "kali "
+Linux = "lnx "
+Mabox = "mbox "
+Macos = "mac "
+Manjaro = "mjo "
+Mariner = "mrn "
+MidnightBSD = "mid "
+Mint = "mint "
+NetBSD = "nbsd "
+NixOS = "nix "
+Nobara = "nbra "
+OpenBSD = "obsd "
+OpenCloudOS = "ocos "
+openEuler = "oeul "
+openSUSE = "osuse "
+OracleLinux = "orac "
+Pop = "pop "
+Raspbian = "rasp "
+Redhat = "rhl "
+RedHatEnterprise = "rhel "
+RockyLinux = "rky "
+Redox = "redox "
+Solus = "sol "
+SUSE = "suse "
+Ubuntu = "ubnt "
+Ultramarine = "ultm "
+Unknown = "unk "
+Uos = "uos "
+Void = "void "
+Windows = "win "
+
+[package]
+symbol = "pkg "
+
+[perl]
+format = '[$symbol($version )]($style)'
+symbol = "pl "
+
+[php]
+format = '[$symbol($version )]($style)'
+symbol = "php "
+
+[pijul_channel]
+symbol = "pijul "
+truncation_symbol = "..."
+
+[pulumi]
+format = '[$symbol($username@)$stack]($style) '
+symbol = "pulumi "
+
+[purescript]
+format = '[$symbol($version )]($style)'
+symbol = "purs "
+
+[python]
+format = '[${symbol}${pyenv_prefix}(${version} )(\($virtualenv\) )]($style)'
+symbol = "py "
+
+[quarto]
+format = '[$symbol($version )]($style)'
+symbol = "quarto "
+
+[raku]
+format = '[$symbol($version-$vm_version )]($style)'
+symbol = "raku "
+
+[red]
+format = '[$symbol($version )]($style)'
+symbol = "red "
+
+[rlang]
+format = '[$symbol($version )]($style)'
+symbol = "r "
+
+[ruby]
+format = '[$symbol($version )]($style)'
+symbol = "rb "
+
+[rust]
+format = '[$symbol($version )]($style)'
+symbol = "rs "
+
+[scala]
+format = '[$symbol($version )]($style)'
+symbol = "scala "
+
+[shlvl]
+symbol = "shlvl "
+
+[spack]
+format = '[$symbol$environment]($style) '
+symbol = "spack "
+
+[solidity]
+format = '[$symbol($version)]($style)'
+symbol = "solidity "
+
+[swift]
+format = '[$symbol($version )]($style)'
+symbol = "swift "
+
+[typst]
+format = '[$symbol($version )]($style)'
+symbol = "typst "
+
+[vagrant]
+format = '[$symbol($version )]($style)'
+symbol = "vagrant "
+
+[terraform]
+format = '[$symbol$workspace]($style) '
+symbol = "terraform "
+
+[zig]
+format = '[$symbol($version )]($style)'
+symbol = "zig "
+
+# no "via" prefix (other modules)
+
+[cpp]
+format = '[$symbol($version(-$name) )]($style)'
+
+[fortran]
+format = '[$symbol($version(-$name) )]($style)'
+
+[maven]
+format = '[$symbol($version )]($style)'
+
+[pixi]
+format = '[$symbol($version )(\($environment\) )]($style)'
+
+[vlang]
+format = '[$symbol($version )]($style)'
+
+[xmake]
+format = '[$symbol($version )]($style)'
