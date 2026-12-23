@@ -27,6 +27,17 @@ ssh_arguments = "-o ConnectTimeout=5"
 disable = ["containers"]
 {{- end }}
 
+{{- if eq .chezmoi.hostname "desktop-linux" }}
+# Over SSH there is no display, so Toolbox quits and the step times out.
+disable = ["jetbrains_toolbox"]
+{{- end }}
+
+{{- if eq .chezmoi.os "darwin" }}
+[brew]
+# Also upgrade casks that update themselves.
+greedy_cask = true
+{{- end }}
+
 [commands]
 "Starship" = "~/.local/bin/update-starship"
 "Atuin" = "~/.atuin/bin/atuin update"
@@ -37,9 +48,6 @@ disable = ["containers"]
 "Ollama" = "~/.local/bin/update-ollama"
 {{- end }}
 
-{{- if eq .chezmoi.os "darwin" }}
-
-[brew]
-# Also upgrade casks that update themselves.
-greedy_cask = true
-{{- end }}
+[post_commands]
+# The prompt (starship.toml) warns when this gets old.
+"Record last run" = "mkdir -p ~/.local/state && touch ~/.local/state/topgrade-last-run"
