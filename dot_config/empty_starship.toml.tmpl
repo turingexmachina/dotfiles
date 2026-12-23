@@ -9,7 +9,7 @@ continuation_prompt = "[.](bright-black) "
 # Starship can't skip the separator of the first item, so .zshrc strips it.
 format = """
 $all$status$line_break\
-((✷ $battery)(✷ $memory_usage)(✷ ${custom.disks})(✷ ${custom.cpu})(✷ ${custom.topgrade})
+((✷ $battery)(✷ {{ if eq .chezmoi.os "linux" }}${custom.memory}{{ else }}$memory_usage{{ end }})(✷ ${custom.disks})(✷ ${custom.cpu})(✷ ${custom.topgrade})
 )\
 (using: (✷ $mise)(✷ $package)(✷ $bun)(✷ $c)(✷ $cmake)(✷ $cobol)\
 (✷ $cpp)(✷ $crystal)(✷ $daml)(✷ $dart)(✷ $deno)(✷ $dotnet)\
@@ -235,7 +235,7 @@ format = '[$symbol($version )]($style)'
 symbol = "nodejs "
 
 [memory_usage]
-disabled = false
+disabled = {{ eq .chezmoi.os "linux" }} # Linux uses custom.memory
 threshold = 0
 format = '$symbol[$ram]($style)( swap [$swap]($style)) '
 style = "bold dimmed white"
@@ -434,7 +434,28 @@ format = '[$symbol($version )]($style)'
 [xmake]
 format = '[$symbol($version )]($style)'
 
-# Starship has no modules for these.
+# Starship has no modules for these, except memory.
+{{- if eq .chezmoi.os "linux" }}
+
+[custom.memory]
+# memory_usage rounds down to whole GiB and reports less than top. This matches top and free.
+# The escape codes keep the "swap" label in the default color.
+description = "Used memory and swap"
+when = true
+shell = ["sh"]
+format = 'memory [$output]($style) '
+style = "bold dimmed white"
+command = """
+awk '
+  function size(kib) { return kib < 1048576 ? sprintf("%.0fMiB", kib / 1024) : sprintf("%.1fGiB", kib / 1048576) }
+  { kib[$1] = $2 }
+  END {
+    printf "%s/%s", size(kib["MemTotal:"] - kib["MemAvailable:"]), size(kib["MemTotal:"])
+    if (kib["SwapTotal:"] > 0)
+      printf "\\033[0m swap \\033[1;2;37m%s/%s", size(kib["SwapTotal:"] - kib["SwapFree:"]), size(kib["SwapTotal:"])
+  }' /proc/meminfo
+"""
+{{- end }}
 
 [custom.disks]
 # From 75% on, the percentage is bold red; the second escape code goes back to the style below.
