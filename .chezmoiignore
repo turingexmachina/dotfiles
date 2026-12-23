@@ -6,3 +6,6 @@ LICENSE
 {{ if ne .chezmoi.hostname "desktop-linux" }}
 .local/bin/update-ollama
 {{ end }}
+{{ if ne .chezmoi.os "linux" }}
+.local/bin/motd
+{{ end }}

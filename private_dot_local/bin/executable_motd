@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Greeting for a new terminal or SSH login, plus warnings, open sessions included.
+set -u
+export LC_ALL=C
+
+warnings=()
+
+read -r up _ < /proc/uptime
+up=${up%.*}
+if (( up >= 86400 )); then
+  uptime="$(( up / 86400 ))d$(( up % 86400 / 3600 ))h"
+elif (( up >= 3600 )); then
+  uptime="$(( up / 3600 ))h$(( up % 3600 / 60 ))m"
+else
+  uptime="$(( up / 60 ))m"
+fi
+
+# "a, b, c"
+join() {
+  local joined
+  joined=$(printf ', %s' "$@")
+  echo "${joined:2}"
+}
+
+if command -v tmux >/dev/null; then
+  mapfile -t sessions < <(tmux list-sessions -F '#{session_name}' 2>/dev/null)
+  count=${#sessions[@]}
+  if (( count )); then
+    (( count == 1 )) && noun=session || noun=sessions
+    warnings+=("$count tmux $noun running: $(join "${sessions[@]}").")
+  fi
+fi
+
+# SSH sessions other than this one
+if command -v loginctl >/dev/null; then
+  hosts=()
+  while read -r id _; do
+    [[ -n $id && $id != "${XDG_SESSION_ID:-}" ]] || continue
+    remote='' host='' class='' state=''
+    while IFS='=' read -r key value; do
+      case $key in
+        Remote) remote=$value ;;
+        RemoteHost) host=$value ;;
+        Class) class=$value ;;
+        State) state=$value ;;
+      esac
+    done < <(timeout 2 loginctl show-session "$id" -p Remote -p RemoteHost -p Class -p State 2>/dev/null)
+    [[ $remote == yes && $class == user* && $state != closing ]] && hosts+=("${host:-unknown}")
+  done < <(timeout 2 loginctl list-sessions --no-legend 2>/dev/null)
+  count=${#hosts[@]}
+  if (( count )); then
+    (( count == 1 )) && noun=session || noun=sessions
+    [[ -n ${SSH_CONNECTION:-} ]] && noun="other SSH $noun" || noun="SSH $noun"
+    warnings+=("$count $noun open, from: $(join "${hosts[@]}").")
+  fi
+fi
+
+# The boot before this one has no shutdown record.
+if command -v last >/dev/null &&
+  last -n 2 reboot 2>/dev/null | sed -n 2p | grep -q -- '- crash'; then
+  warnings+=("The last shutdown was not clean.")
+fi
+
+# A newer installed kernel of the same flavour, or the flag file
+kernel=$(uname -r)
+newest=$(printf '%s\n' /boot/vmlinuz-*-"${kernel##*-}" | sed 's|^/boot/vmlinuz-||' | sort -V | tail -n 1)
+if [[ -e /boot/vmlinuz-$newest && $newest != "$kernel" ]] || [[ -e /run/reboot-required ]]; then
+  warnings+=("There is a pending reboot.")
+fi
+
+# fstab entries that should be mounted. This reads the mount table and never touches the mounts,
+# so one that is mounted but unreachable neither hangs the login nor shows up here.
+unmounted_units=" "
+if command -v findmnt >/dev/null; then
+  mounted=$(findmnt -rn -o TARGET)
+  while read -r target options; do
+    [[ $target == /* && ,$options, != *,noauto,* ]] || continue
+    [[ $target == / ]] || target=${target%/}
+    grep -qxF -- "$target" <<< "$mounted" && continue
+    warnings+=("$target is not mounted.")
+    unmounted_units+="$(systemd-escape -p --suffix=mount "$target" 2>/dev/null) "
+  done < <(findmnt --fstab -rn -o TARGET,OPTIONS 2>/dev/null)
+fi
+
+if command -v systemctl >/dev/null; then
+  while read -r unit _; do
+    # Already reported above as not mounted.
+    [[ $unmounted_units == *" $unit "* ]] && continue
+    [[ -n $unit ]] && warnings+=("$unit has failed.")
+  done < <(timeout 2 systemctl list-units --failed --plain --no-legend 2>/dev/null)
+fi
+
+echo "Welcome back to ${HOSTNAME%%.*}! Been up for $uptime!"
+if (( ${#warnings[@]} )); then
+  printf '\nWarnings:\n'
+  printf '• %s\n' "${warnings[@]}"
+fi

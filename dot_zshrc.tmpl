@@ -101,3 +101,12 @@ copy() {
     _osc52_copy
   fi
 }
+{{- if eq .chezmoi.os "linux" }}
+
+# Greeting and warnings, once per terminal or SSH login (not in nested shells or tmux panes).
+# Not named MOTD_SHOWN: pam_motd already sets that one on every SSH login.
+if [[ -t 1 && -z $TMUX && -z $DOTFILES_MOTD_SHOWN ]]; then
+  export DOTFILES_MOTD_SHOWN=1
+  ~/.local/bin/motd
+fi
+{{- end }}
