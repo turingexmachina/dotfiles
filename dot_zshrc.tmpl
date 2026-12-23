@@ -50,6 +50,8 @@ export VISUAL='subl -w'
 
 # Starship
 eval "$(starship init zsh)"
+# Drop the separator before the first item of a line (see starship.toml).
+[[ $PROMPT == '$('*starship*')' ]] && PROMPT="${PROMPT%)} | sed -E 's/^(using: )?✷ /\1/')"
 
 # Atuin
 eval "$(atuin init zsh)"

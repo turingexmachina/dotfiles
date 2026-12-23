@@ -2,22 +2,42 @@
 
 continuation_prompt = "[.](bright-black) "
 
-# Default order ($all), but with the exit status on the first line, after cmd_duration.
-format = "$all$status$line_break$jobs$battery$time$container$netns$os$shell$character"
+# First line: default order ($all) plus the exit status. $all skips modules named elsewhere here.
+# Second line: battery, memory, disks, cpu and an overdue topgrade.
+# Third line: mise and versions. The parentheses hide it, line break included, when there are none.
+# Each item has its own parentheses, so its separator only shows along with it.
+# Starship can't skip the separator of the first item, so .zshrc strips it.
+format = """
+$all$status$line_break\
+((✷ $battery)(✷ $memory_usage)(✷ ${custom.disks})(✷ ${custom.cpu})(✷ ${custom.topgrade})
+)\
+(using: (✷ $mise)(✷ $package)(✷ $bun)(✷ $c)(✷ $cmake)(✷ $cobol)\
+(✷ $cpp)(✷ $crystal)(✷ $daml)(✷ $dart)(✷ $deno)(✷ $dotnet)\
+(✷ $elixir)(✷ $elm)(✷ $erlang)(✷ $fennel)(✷ $fortran)(✷ $gleam)\
+(✷ $golang)(✷ $gradle)(✷ $haskell)(✷ $haxe)(✷ $helm)(✷ $java)\
+(✷ $julia)(✷ $kotlin)(✷ $lua)(✷ $maven)(✷ $mojo)(✷ $nim)\
+(✷ $nodejs)(✷ $ocaml)(✷ $odin)(✷ $opa)(✷ $perl)(✷ $php)\
+(✷ $purescript)(✷ $python)(✷ $quarto)(✷ $raku)(✷ $red)(✷ $rlang)\
+(✷ $ruby)(✷ $rust)(✷ $scala)(✷ $solidity)(✷ $swift)(✷ $typst)\
+(✷ $vagrant)(✷ $vlang)(✷ $xmake)(✷ $zig)
+)\
+$jobs$time$container$netns$os$shell$character"""
 
 [battery]
+format = 'battery [$symbol$percentage]($style) '
 full_symbol = "full "
 charging_symbol = "charging "
-discharging_symbol = "discharging "
+discharging_symbol = ""
 unknown_symbol = "unknown "
 empty_symbol = "empty "
 paused_symbol = "paused "
 
 [[battery.display]]
 threshold = 100
+style = "bold dimmed white"
 
 [character]
-success_symbol = "[>](bold green)"
+success_symbol = "[⌁](bold green)"
 error_symbol = "[x](bold red)"
 vimcmd_symbol = "[<](bold green)"
 vimcmd_visual_symbol = "[<](bold yellow)"
@@ -54,10 +74,11 @@ disabled = false
 
 [hostname]
 ssh_only = false
-ssh_symbol = "ssh "
+ssh_symbol = ""
 
 [mise]
 disabled = false
+format = '[$symbol$health]($style) '
 healthy_symbol = 'ok'
 
 [status]
@@ -214,7 +235,10 @@ format = '[$symbol($version )]($style)'
 symbol = "nodejs "
 
 [memory_usage]
-format = '$symbol[$ram( | $swap)]($style) '
+disabled = false
+threshold = 0
+format = '$symbol[$ram]($style)( swap [$swap]($style)) '
+style = "bold dimmed white"
 symbol = "memory "
 
 [meson]
@@ -304,6 +328,7 @@ Void = "void "
 Windows = "win "
 
 [package]
+format = '[$symbol$version]($style) '
 symbol = "pkg "
 
 [perl]
@@ -366,7 +391,7 @@ format = '[$symbol$environment]($style) '
 symbol = "spack "
 
 [solidity]
-format = '[$symbol($version)]($style)'
+format = '[$symbol($version )]($style)'
 symbol = "solidity "
 
 [swift]
@@ -408,3 +433,52 @@ format = '[$symbol($version )]($style)'
 
 [xmake]
 format = '[$symbol($version )]($style)'
+
+# Starship has no modules for these.
+
+[custom.disks]
+# From 75% on, the percentage is bold red; the second escape code goes back to the style below.
+description = "Used space of each local disk"
+when = true
+shell = ["sh"]
+format = 'disk [$output]($style) '
+style = "bold dimmed white"
+{{- if eq .chezmoi.os "darwin" }}
+command = """
+df -P /System/Volumes/Data |
+  awk 'NR > 1 { printf ($5 + 0 >= 75 ? "\\033[0;1;31m%s\\033[0;1;2;37m" : "%s"), $5 }'
+"""
+{{- else }}
+# Local ones only (-l): an unreachable network mount would hang the prompt.
+command = """
+df -l -x tmpfs -x devtmpfs -x efivarfs -x overlay -x squashfs --output=target,pcent |
+  awk 'NR > 1 && $1 !~ "^/boot" {
+    printf ($2 + 0 >= 75 ? "%s%s \\033[0;1;31m%s\\033[0;1;2;37m" : "%s%s %s"), sep, $1, $2
+    sep = ", "
+  }'
+"""
+{{- end }}
+
+[custom.cpu]
+description = "Load average of the last minute as a percentage of the cores"
+when = true
+shell = ["sh"]
+format = 'cpu [$output]($style) '
+style = "bold dimmed white"
+{{- if eq .chezmoi.os "darwin" }}
+command = "sysctl -n vm.loadavg hw.ncpu | awk 'NR == 1 { load = $2 } NR == 2 { printf \"%.0f%%\", load * 100 / $1 }'"
+{{- else }}
+command = "awk -v cores=$(nproc) '{ printf \"%.0f%%\", $1 * 100 / cores }' /proc/loadavg"
+{{- end }}
+
+[custom.topgrade]
+description = "Days since topgrade last finished, when more than 7 (recorded by topgrade.toml)"
+when = true
+shell = ["sh"]
+style = "bold dimmed white"
+format = '(topgrade [$output]($style) )'
+command = """
+last=$(stat {{ if eq .chezmoi.os "darwin" }}-f %m{{ else }}-c %Y{{ end }} ~/.local/state/topgrade-last-run 2>/dev/null) || exit 0
+days=$(( ($(date +%s) - last) / 86400 ))
+if [ "$days" -gt 7 ]; then echo "${days}d ago"; fi
+"""
