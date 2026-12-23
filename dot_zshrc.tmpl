@@ -46,7 +46,7 @@ export EDITOR='subl -w'
 export VISUAL='subl -w'
 
 # mise
-eval "$(mise activate zsh)"
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
 
 # Starship
 eval "$(starship init zsh)"
