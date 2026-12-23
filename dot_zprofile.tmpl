@@ -1,0 +1,9 @@
+# Login shells that skip .zshrc, such as topgrade over SSH, need this too.
+typeset -U path PATH
+path=($HOME/.local/bin $path)
+{{- if eq .chezmoi.hostname "desktop-linux" }}
+
+# Added by Toolbox App
+export PATH="$PATH:{{ .chezmoi.homeDir }}/.local/share/JetBrains/Toolbox/scripts"
+
+{{- end }}

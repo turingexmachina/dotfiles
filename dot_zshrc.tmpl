@@ -33,6 +33,7 @@ path=(
   /usr/local/bin
   /usr/bin
   $HOME/.local/bin
+  $HOME/.atuin/bin
   $path
 )
 
@@ -49,6 +50,12 @@ eval "$(mise activate zsh)"
 
 # Starship
 eval "$(starship init zsh)"
+
+# Atuin
+eval "$(atuin init zsh)"
+
+# zoxide
+eval "$(zoxide init zsh)"
 
 # Aliases
 alias ll='ls -lah'

@@ -1,2 +1,8 @@
 README.md
 LICENSE
+{{ if not (has .chezmoi.hostname (list "server" "media")) }}
+.local/bin/update-compose
+{{ end }}
+{{ if ne .chezmoi.hostname "desktop-linux" }}
+.local/bin/update-ollama
+{{ end }}

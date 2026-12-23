@@ -1,0 +1,45 @@
+{{- $remotes := list "desktop-linux" "server" "media" -}}
+{{- $composeDirs := dict "server" "/lab/server/repos" "media" "/lab/media/repos" -}}
+[misc]
+
+# Ask for the sudo password once, at the start.
+pre_sudo = true
+
+# Answer yes to package managers (apt -y).
+assume_yes = true
+
+# apt clean + apt autoremove after the upgrade.
+cleanup = true
+
+{{- if eq .chezmoi.os "darwin" }}
+# Run topgrade on every other host over SSH, one after the other.
+remote_topgrades = [{{ range $i, $h := $remotes }}{{ if $i }}, {{ end }}{{ quote $h }}{{ end }}]
+
+# A remote run don't fan out to other hosts.
+remote_topgrade_path = "topgrade --disable remotes"
+
+# Fail fast when a host is off.
+ssh_arguments = "-o ConnectTimeout=5"
+{{- end }}
+
+{{- if hasKey $composeDirs .chezmoi.hostname }}
+# The images are pulled in the script already.
+disable = ["containers"]
+{{- end }}
+
+[commands]
+"Starship" = "~/.local/bin/update-starship"
+"Atuin" = "~/.atuin/bin/atuin update"
+{{- if hasKey $composeDirs .chezmoi.hostname }}
+"Docker compose stacks" = "~/.local/bin/update-compose {{ index $composeDirs .chezmoi.hostname }}"
+{{- end }}
+{{- if eq .chezmoi.hostname "desktop-linux" }}
+"Ollama" = "~/.local/bin/update-ollama"
+{{- end }}
+
+{{- if eq .chezmoi.os "darwin" }}
+
+[brew]
+# Also upgrade casks that update themselves.
+greedy_cask = true
+{{- end }}

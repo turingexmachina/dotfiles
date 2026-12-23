@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -u
+trap 'echo; echo "Cancelado."; exit 130' INT
+shopt -s nullglob
+
+BASE="${1:?usage: update-compose BASE}"
+
+sudo mount -a
+
+sudo systemctl restart docker
+
+failed=()
+for dir in "$BASE"/*/; do
+  files=("$dir"{docker-compose,compose}.y*ml)
+  (( ${#files[@]} )) || continue
+
+  echo "==> $dir"
+  (
+    cd "$dir" || exit
+    sudo docker compose pull &&
+      sudo docker compose down &&
+      sudo docker compose up -d
+  ) || failed+=("$dir")
+done
+
+sudo docker system prune -f
+
+if (( ${#failed[@]} )); then
+  echo
+  echo "Falharam:"
+  printf '  %s\n' "${failed[@]}"
+  exit 1
+fi

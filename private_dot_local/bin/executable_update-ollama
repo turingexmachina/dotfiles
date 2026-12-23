@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Runs the official Ollama installer only when there is a new version.
+set -euo pipefail
+
+command -v ollama >/dev/null || exit 0
+
+semver='[0-9]+\.[0-9]+\.[0-9]+'
+current=$(ollama --version 2>&1 | grep -oE "$semver" | tail -n 1)
+latest=$(curl -fsSL https://api.github.com/repos/ollama/ollama/releases/latest |
+  grep -oE "\"tag_name\": *\"v$semver\"" | grep -oE "$semver")
+
+if [[ "$current" == "$latest" ]]; then
+  echo "Ollama $current is up to date."
+  exit 0
+fi
+
+echo "Ollama $current -> $latest"
+installer=$(mktemp)
+trap 'rm -f "$installer"' EXIT
+curl -fsSL https://ollama.com/install.sh -o "$installer"
+OLLAMA_VERSION="$latest" sh "$installer"

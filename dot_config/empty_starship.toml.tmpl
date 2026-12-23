@@ -2,6 +2,9 @@
 
 continuation_prompt = "[.](bright-black) "
 
+# Default order ($all), but with the exit status on the first line, after cmd_duration.
+format = "$all$status$line_break$jobs$battery$time$container$netns$os$shell$character"
+
 [battery]
 full_symbol = "full "
 charging_symbol = "charging "
@@ -59,6 +62,7 @@ healthy_symbol = 'ok'
 
 [status]
 disabled = false
+format = '[exited with $status]($style) '
 symbol = "[x](bold red) "
 not_executable_symbol = "noexec"
 not_found_symbol = "notfound"
